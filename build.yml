@@ -1,0 +1,27 @@
+name: Build Windows app
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller
+      - run: python app.py --selftest
+        timeout-minutes: 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot
+          path: screenshot.png
+      - run: pyinstaller --noconsole --onefile --collect-all dxcam --collect-all soundcard --name AmbientTheater app.py
+      - run: choco install innosetup -y
+      - run: |
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" | Select-Object -First 1
+          & $iscc.FullName installer.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AmbientTheater
+          path: dist/AmbientTheater-Setup.exe
