@@ -1,0 +1,5 @@
+PySide6
+numpy
+dxcam
+soundcard>=0.4.4
+pyserial
